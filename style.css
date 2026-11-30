@@ -794,3 +794,17 @@ footer .nav-link strong {
 		text-align: center;
 	}
 }
+
+/* ================== REDUCED MOTION (WCAG AAA 2.3.3) ================== */
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+
+	*,
+	*::before,
+	*::after {
+		transition: none !important;
+		animation: none !important;
+	}
+}

@@ -13,6 +13,7 @@
             var iframe = document.getElementById('output');
             var statusBanner = document.getElementById('runnerStatus');
             var iframeDoc = iframe.contentWindow.document;
+
             iframeDoc.open();
             iframeDoc.write(`
                 <!DOCTYPE html>
@@ -30,7 +31,11 @@
             iframeDoc.close();
 
             if (statusBanner) {
-                statusBanner.textContent = "Live output window updated with your HTML and CSS.";
+                if (htmlCode.trim() === "") {
+                    statusBanner.textContent = "Live output window cleared because no HTML or CSS code was entered.";
+                } else {
+                    statusBanner.textContent = "Live output window updated with your HTML and CSS.";
+                }
             }
         }
 
@@ -60,48 +65,165 @@
     <a href="#main-content" class="skip-link">Skip to main content</a>
 
     <main class="container" id="main-content" tabindex="-1">
+        <nav aria-label="Breadcrumb">
+            <ol class="top-links">
+                <li><a href="index.html">Course Home</a></li>
+                <li aria-hidden="true">/</li>
+                <li><a href="chapter7.html" aria-current="page">Chapter 7: CSS Techniques</a></li>
+            </ol>
+        </nav>
+
         <header class="header-centered">
             <h1>Chapter 7: CSS Techniques</h1>
-            <h2>Introduction</h2>
         </header>
 
-        <p>In Chapter 6, you learned how <abbr title="Cascading Style Sheets">CSS</abbr> selectors, the Box Model, typography, and media queries style individual elements. In this chapter, you will build on those fundamentals to arrange multi-column layouts and add accessible motion using <strong>Flexbox</strong>, <strong>CSS Grid</strong>, <strong>responsive layout patterns</strong>, and <strong>CSS transitions and animations</strong>.</p>
+        <section aria-labelledby="intro-heading">
+            <h2 id="intro-heading">Introduction</h2>
+            <p>In Chapter 6, you learned how <abbr title="Cascading Style Sheets">CSS</abbr> selectors, the Box Model, typography, color, and <code>@media</code> queries style individual <abbr title="HyperText Markup Language">HTML</abbr> elements. In this chapter, you will build on those fundamentals to arrange multi-column layouts and add accessible motion using <strong>Flexbox</strong>, <strong>CSS Grid</strong>, and <strong>CSS transitions and animations</strong>.</p>
+        </section>
 
         <hr aria-hidden="true">
 
-        <h2>Part 1: Flexbox for One-Dimensional Layout</h2>
-        <p>Among modern layout tools, <strong>Flexbox</strong> (Flexible Box Layout) stands out as an efficient method for arranging items in a single row or a single column. Turning a parent element into a flex container gives you direct control over alignment, spacing, wrapping, and direction.</p>
+        <section aria-labelledby="part1-heading">
+            <h2 id="part1-heading">Part 1: Flexbox Foundations — Containers, Direction, and Main-Axis Alignment</h2>
+            <p>By default, block-level HTML elements such as <code>&lt;div&gt;</code> stack vertically one on top of another. <strong>Flexbox</strong> (Flexible Box Layout) gives you a clean, predictable way to arrange elements along <strong>one dimension</strong>—either a single horizontal row or a single vertical column.</p>
 
-        <h3>How Flexbox Works</h3>
-        <ol class="ordered-list">
-            <li><strong>The Flex Container (<code>display: flex;</code>)</strong>: Applying <code>display: flex;</code> to a parent element turns all of its direct children into <strong>flex items</strong>.</li>
-            <li><strong>Main Axis and Cross Axis</strong>: By default, flex items sit side by side along the horizontal <strong>main axis</strong>, while the vertical direction acts as the <strong>cross axis</strong>.</li>
-            <li><strong><code>justify-content</code></strong>: Aligns and distributes items along the main axis (for example, <code>space-between</code> or <code>center</code>).</li>
-            <li><strong><code>align-items</code></strong>: Aligns items along the cross axis (for example, <code>center</code> or <code>stretch</code>).</li>
-            <li><strong><code>gap</code> and <code>flex-wrap</code></strong>: <code>gap</code> adds consistent spacing between flex items, and <code>flex-wrap: wrap;</code> lets items wrap onto a new row instead of overflowing narrow screens.</li>
-        </ol>
+            <h3>1. Creating a Flex Container (<code>display: flex;</code>)</h3>
+            <p>Flexbox always works through a parent-and-child relationship:</p>
+            <ul class="disc-list">
+                <li><strong>Flex Container</strong>: When you apply <code>display: flex;</code> to a parent element (such as <code>&lt;div class="flex-row"&gt;</code>), that parent becomes a <strong>flex container</strong>.</li>
+                <li><strong>Flex Items</strong>: Every direct child element inside that parent automatically becomes a <strong>flex item</strong>. Instead of stacking vertically, flex items immediately line up side by side in a row.</li>
+            </ul>
 
-        <h3>Example: A Responsive Flexbox Card Row</h3>
-        <pre><code>&lt;!DOCTYPE html&gt;
+            <h3>2. The Main Axis, Cross Axis, and <code>flex-direction</code></h3>
+            <p>To position flex items accurately, Flexbox uses two perpendicular invisible lines called axes:</p>
+            <ul class="disc-list">
+                <li><strong>Main Axis</strong>: The primary direction in which flex items are laid out one after another. By default (<code>flex-direction: row;</code>), the main axis runs <strong>horizontally from left to right</strong>.</li>
+                <li><strong>Cross Axis</strong>: The direction perpendicular (at a 90-degree angle) to the main axis. In a horizontal row, the cross axis runs <strong>vertically from top to bottom</strong>.</li>
+                <li><strong>Changing Direction with <code>flex-direction: column;</code></strong>: Setting <code>flex-direction: column;</code> rotates the axes so the <strong>main axis runs vertically</strong> (stacking items top to bottom) and the <strong>cross axis runs horizontally</strong>. This is especially useful inside a mobile <code>@media (max-width: 768px)</code> query to turn a multi-column desktop row into a single-column mobile stack.</li>
+            </ul>
+
+            <h3>3. Distributing Space Along the Main Axis (<code>justify-content</code>)</h3>
+            <p>When flex items do not take up 100% of their container&rsquo;s width, leftover empty space remains along the main axis. The <strong><code>justify-content</code></strong> property—applied to the parent <strong>flex container</strong>—controls how that leftover space is distributed:</p>
+            <ul class="disc-list">
+                <li><strong><code>justify-content: flex-start;</code></strong> (Default): Packs all flex items together at the start of the main axis, leaving any extra space at the end.</li>
+                <li><strong><code>justify-content: center;</code></strong>: Groups all flex items together in the center of the main axis, splitting leftover space equally on both outer sides.</li>
+                <li><strong><code>justify-content: space-between;</code></strong>: Places the first item at the start edge, places the last item at the end edge, and divides all remaining space evenly <em>between</em> the items.</li>
+            </ul>
+
+            <h3>4. Rounding Box Corners (<code>border-radius</code>)</h3>
+            <p>In Chapter 6, you styled boxes with <code>border</code>, <code>padding</code>, and percentage <code>width</code>. Adding <strong><code>border-radius</code></strong> softens sharp 90-degree corners by rounding them by a set number of pixels (<abbr title="pixels">px</abbr>), such as <code>border-radius: 6px;</code>.</p>
+
+            <h3>Example: Flex Container, Direction, and <code>justify-content</code></h3>
+            <p>In the example below, each <code>.flex-item</code> has <code>width: 30%;</code>. Three items take up <code>90%</code> of the container, leaving <code>10%</code> of empty space on the main axis for <code>justify-content: space-between;</code> to divide evenly between the cards. On screens <code>768px</code> wide or smaller, <code>flex-direction: column;</code> stacks the cards vertically at <code>width: 100%;</code>:</p>
+
+            <pre><code>&lt;!DOCTYPE html&gt;
 &lt;html lang="en"&gt;
-&lt;head&gt;
+<head>
     &lt;meta charset="UTF-8"&gt;
     &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
-    &lt;title&gt;Flexbox Layout&lt;/title&gt;
+    &lt;title&gt;Flexbox Direction and Justify&lt;/title&gt;
     &lt;style&gt;
         * {
             box-sizing: border-box;
         }
         .flex-row {
-            display: flex;                  /* Turn container into a flex container */
-            justify-content: space-between; /* Distribute items across the main axis */
-            align-items: center;            /* Align items along the cross axis */
-            gap: 16px;                      /* Clean spacing between items */
-            min-height: 220px;
+            display: flex;                  /* Turn parent into a flex container */
+            justify-content: space-between; /* Divide leftover main-axis space between items */
             padding: 16px;
             background-color: #f1f5f9;
         }
         .flex-item {
+            width: 30%;                     /* 3 items = 90% width, leaving 10% space between */
+            padding: 20px;
+            background-color: #ffffff;
+            color: #111827;
+            border: 2px solid #1e40af;
+            border-radius: 6px;             /* Round the card corners */
+            text-align: center;
+        }
+
+        /* Stack items vertically on mobile viewports (768px and below) */
+        @media (max-width: 768px) {
+            .flex-row {
+                flex-direction: column;     /* Switch main axis from horizontal to vertical */
+            }
+            .flex-item {
+                width: 100%;                /* Expand each stacked card to full width */
+            }
+        }
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;div class="flex-row"&gt;
+        &lt;div class="flex-item"&gt;Card 1&lt;/div&gt;
+        &lt;div class="flex-item"&gt;Card 2&lt;/div&gt;
+        &lt;div class="flex-item"&gt;Card 3&lt;/div&gt;
+    &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+            <h3>Part 1 Summary</h3>
+            <ul class="disc-list">
+                <li><code>display: flex;</code> turns a parent element into a flex container and lines its direct children up along the main axis.</li>
+                <li><code>flex-direction: column;</code> switches the main axis from horizontal (row) to vertical (column).</li>
+                <li><code>justify-content</code> aligns items and distributes leftover space along the <strong>main axis</strong> (for example, <code>space-between</code> or <code>center</code>).</li>
+            </ul>
+
+            <p>Here is a quick video introducing how Flexbox containers and items work together:</p>
+            <iframe src="https://www.youtube.com/embed/Y8zMYaD1bz0?list=PL4cUxeGkcC9i3FXJSUfmsNOx8E7u6UuhG"
+                title="Video tutorial: CSS Flexbox Tutorial #1 - Introduction"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin" allowfullscreen class="video-iframe"></iframe>
+        </section>
+
+        <hr aria-hidden="true">
+
+        <section aria-labelledby="part2-heading">
+            <h2 id="part2-heading">Part 2: Flexbox Alignment, Spacing, Wrapping, and Item Sizing</h2>
+            <p>Now that you know how to create a flex container, set its direction, and distribute space along the main axis, you can refine your Flexbox layouts by controlling <strong>cross-axis alignment</strong>, <strong>gaps between items</strong>, <strong>line wrapping</strong>, and <strong>automatic item sizing</strong>.</p>
+
+            <h3>1. Cross-Axis Alignment (<code>align-items</code> and <code>min-height</code>)</h3>
+            <p>While <code>justify-content</code> aligns items along the main axis, <strong><code>align-items</code></strong>—also placed on the parent <strong>flex container</strong>—aligns items along the perpendicular <strong>cross axis</strong> (vertically in a row, or horizontally in a column):</p>
+            <ul class="disc-list">
+                <li><strong><code>align-items: stretch;</code></strong> (Default): Stretches every flex item to fill the full cross-axis height of a row (or full cross-axis width of a column).</li>
+                <li><strong><code>align-items: center;</code></strong>: Centers each flex item neatly along the middle of the cross axis instead of stretching it.</li>
+                <li><strong><code>min-height</code></strong>: Sets a minimum container height (such as <code>min-height: 220px;</code>) so the container has vertical breathing room to show <code>align-items: center;</code> in action while still growing taller if content needs more space.</li>
+            </ul>
+
+            <h3>2. Adding Clean Spacing Between Items (<code>gap</code>)</h3>
+            <p>In Part 1, stacked mobile cards touched each other vertically unless you added extra margins. Applying <strong><code>gap</code></strong> (such as <code>gap: 16px;</code>) to the parent flex container inserts uniform space <strong>only between adjacent flex items</strong>—both horizontally in a row and vertically when stacked—without pushing items away from the container&rsquo;s outer edges.</p>
+
+            <h3>3. Allowing Items to Wrap onto New Lines (<code>flex-wrap: wrap;</code>)</h3>
+            <p>By default, a flex container tries to force every item onto a single line, even if the screen becomes too narrow. Adding <strong><code>flex-wrap: wrap;</code></strong> to the flex container allows items to wrap cleanly onto a new row whenever there is not enough horizontal room.</p>
+
+            <h3>4. Automatic Equal Sizing for Flex Items (<code>flex: 1;</code>)</h3>
+            <p>Calculating percentage widths like <code>width: 30%;</code> becomes tricky once you add <code>gap: 16px;</code>, because widths plus gaps can exceed <code>100%</code>. Instead, apply <strong><code>flex: 1;</code></strong> directly to the child <strong>flex items</strong> (not the container). Setting <code>flex: 1;</code> instructs each flex item to grow and shrink equally so all items in the row share the remaining width automatically—even after <code>gap</code> space is subtracted.</p>
+
+            <h3>Example: Complete Responsive Flexbox Card Row</h3>
+            <p>This example upgrades Part 1&rsquo;s layout by using <code>align-items: center;</code>, <code>min-height: 220px;</code>, <code>gap: 16px;</code>, <code>flex-wrap: wrap;</code>, and <code>flex: 1;</code>:</p>
+
+            <pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;Responsive Flexbox Card Row&lt;/title&gt;
+    &lt;style&gt;
+        * {
+            box-sizing: border-box;
+        }
+        .flex-row {
+            display: flex;                  /* Turn parent into a flex container */
+            flex-wrap: wrap;                /* Wrap items onto a new row if space runs out */
+            justify-content: space-between; /* Distribute items along the main axis */
+            align-items: center;            /* Center items vertically along the cross axis */
+            gap: 16px;                      /* Uniform spacing between items */
+            min-height: 220px;              /* Minimum height to show vertical alignment */
+            padding: 16px;
+            background-color: #f1f5f9;
+        }
+        .flex-card {
             flex: 1;                        /* Share available row width equally */
             padding: 20px;
             background-color: #ffffff;
@@ -114,163 +236,209 @@
         /* Stack items vertically on mobile viewports (768px and below) */
         @media (max-width: 768px) {
             .flex-row {
-                flex-direction: column;
-                align-items: stretch;
+                flex-direction: column;     /* Switch main axis to vertical */
+                align-items: stretch;       /* Stretch stacked cards across full width */
             }
         }
     &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
     &lt;div class="flex-row"&gt;
-        &lt;div class="flex-item"&gt;Item 1&lt;/div&gt;
-        &lt;div class="flex-item"&gt;Item 2&lt;/div&gt;
-        &lt;div class="flex-item"&gt;Item 3&lt;/div&gt;
+        &lt;div class="flex-card"&gt;Item 1&lt;/div&gt;
+        &lt;div class="flex-card"&gt;Item 2&lt;/div&gt;
+        &lt;div class="flex-card"&gt;Item 3&lt;/div&gt;
     &lt;/div&gt;
 &lt;/body&gt;
 &lt;/html&gt;</code></pre>
 
-        <h3>Key Flexbox Properties Summary</h3>
-        <ul class="disc-list">
-            <li><code>display: flex;</code> activates Flexbox on the parent container.</li>
-            <li><code>justify-content: space-between;</code> distributes items evenly across the main axis.</li>
-            <li><code>align-items: center;</code> centers items vertically along the cross axis.</li>
-            <li><code>gap: 16px;</code> creates uniform space between flex items without extra margin rules.</li>
-            <li><code>flex-direction: column;</code> switches the main axis from horizontal to vertical—ideal inside a <code>@media (max-width: 768px)</code> query for mobile devices.</li>
-        </ul>
-
-        <p>Here is a quick video introducing how Flexbox containers and items work together:</p>
-        <iframe src="https://www.youtube.com/embed/Y8zMYaD1bz0?list=PL4cUxeGkcC9i3FXJSUfmsNOx8E7u6UuhG"
-            title="Video tutorial: CSS Flexbox Tutorial #1 - Introduction"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerpolicy="strict-origin-when-cross-origin" allowfullscreen class="video-iframe"></iframe>
+            <h3>Part 2 Summary</h3>
+            <ul class="disc-list">
+                <li><code>align-items: center;</code> centers items along the <strong>cross axis</strong>, while <code>align-items: stretch;</code> stretches them across the full cross axis.</li>
+                <li><code>gap: 16px;</code> creates consistent space between flex items without extra margin rules.</li>
+                <li><code>flex-wrap: wrap;</code> lets items wrap onto a new row instead of overflowing narrow screens.</li>
+                <li><code>flex: 1;</code> (applied to child flex items) makes all items in a row share the available width equally.</li>
+            </ul>
+        </section>
 
         <hr aria-hidden="true">
 
-        <h2>Part 2: Introduction to CSS Grid Layout</h2>
-        <p>While Flexbox excels at arranging items along <strong>one dimension</strong> (a row or a column), <strong>CSS Grid</strong> is built for <strong>two-dimensional layouts</strong>—controlling both columns and rows at the same time.</p>
+        <section aria-labelledby="part3-heading">
+            <h2 id="part3-heading">Part 3: Introduction to CSS Grid Layout</h2>
+            <p>While Flexbox excels at arranging items along <strong>one dimension</strong> (a single row or a single column), <strong>CSS Grid</strong> is built for <strong>two-dimensional layouts</strong>—controlling both columns and rows at the same time.</p>
 
-        <div class="table-wrapper">
-            <table class="css-table">
-                <caption>Choosing Between Flexbox and CSS Grid</caption>
-                <thead>
-                    <tr>
-                        <th scope="col">Layout System</th>
-                        <th scope="col">Dimensions</th>
-                        <th scope="col">Best Used For</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><strong>Flexbox</strong> (<code>display: flex</code>)</td>
-                        <td>One-dimensional (row <em>or</em> column)</td>
-                        <td>Navigation bars, button groups, centering content, and single-row card strips.</td>
-                    </tr>
-                    <tr>
-                        <td><strong>CSS Grid</strong> (<code>display: grid</code>)</td>
-                        <td>Two-dimensional (rows <em>and</em> columns)</td>
-                        <td>Full-page layouts, photo galleries, dashboards, and multi-row card grids.</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+            <div class="table-wrapper">
+                <table class="css-table">
+                    <caption>Choosing Between Flexbox and CSS Grid</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Layout System</th>
+                            <th scope="col">Dimensions</th>
+                            <th scope="col">Best Used For</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Flexbox</strong> (<code>display: flex</code>)</td>
+                            <td>One-dimensional (row <em>or</em> column)</td>
+                            <td>Navigation bars, button groups, centering content, and single-row card strips.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>CSS Grid</strong> (<code>display: grid</code>)</td>
+                            <td>Two-dimensional (rows <em>and</em> columns)</td>
+                            <td>Full-page layouts, photo galleries, dashboards, and multi-row card grids.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
 
-        <h3>Example: A Responsive Three-Column Grid</h3>
-        <pre><code>.photo-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr); /* 3 equal-width fractional columns */
-    gap: 16px;
-}
+            <h3>How CSS Grid Works</h3>
+            <ul class="disc-list">
+                <li><strong><code>display: grid;</code></strong>: Turns a parent element into a <strong>grid container</strong> and its direct children into <strong>grid items</strong>.</li>
+                <li><strong><code>grid-template-columns</code> and the <code>fr</code> Unit</strong>: Defines the number and width of columns. The <code>fr</code> (<abbr title="fractional unit">fr</abbr>) unit represents one equal share of available container width. Writing <code>grid-template-columns: repeat(3, 1fr);</code> uses the <code>repeat()</code> function to create three equal columns (<code>1fr 1fr 1fr</code>).</li>
+                <li><strong>Single-Column Mobile Layout (<code>grid-template-columns: 1fr;</code>)</strong>: Inside a <code>@media (max-width: 768px)</code> query, changing <code>grid-template-columns</code> to <code>1fr</code> collapses the three columns into a single full-width column.</li>
+                <li><strong><code>gap: 16px;</code></strong>: Sets consistent spacing between both rows and columns.</li>
+            </ul>
 
-.grid-card {
-    background-color: #f8fafc;
-    color: #111827;
-    border: 2px solid #1e3a8a;
-    padding: 20px;
-    border-radius: 6px;
-}
+            <h3>Example: A Responsive Three-Column Grid</h3>
+            <p>With six child cards inside <code>.photo-grid</code>, CSS Grid automatically arranges two rows of three columns on wide screens and six stacked rows on mobile viewports:</p>
 
-/* Collapse to a single column on screens 768px wide or smaller */
-@media (max-width: 768px) {
+            <pre><code>&lt;style&gt;
     .photo-grid {
-        grid-template-columns: 1fr;
+        display: grid;                         /* Turn container into a grid container */
+        grid-template-columns: repeat(3, 1fr); /* 3 equal-width fractional columns */
+        gap: 16px;                             /* Consistent spacing between rows and columns */
     }
-}</code></pre>
 
-        <ul class="disc-list">
-            <li><code>display: grid;</code> turns a parent element into a grid container.</li>
-            <li><code>grid-template-columns: repeat(3, 1fr);</code> defines three columns that each take up one equal fraction (<code>1fr</code>) of the available space.</li>
-            <li><code>gap: 16px;</code> sets consistent spacing between both rows and columns.</li>
-        </ul>
+    .grid-card {
+        background-color: #f8fafc;
+        color: #111827;
+        border: 2px solid #1e3a8a;
+        padding: 20px;
+        border-radius: 6px;
+        text-align: center;
+    }
+
+    /* Collapse to a single column on screens 768px wide or smaller */
+    @media (max-width: 768px) {
+        .photo-grid {
+            grid-template-columns: 1fr;        /* 1 full-width column on narrow screens */
+        }
+    }
+&lt;/style&gt;
+
+&lt;div class="photo-grid"&gt;
+    &lt;div class="grid-card"&gt;Card 1&lt;/div&gt;
+    &lt;div class="grid-card"&gt;Card 2&lt;/div&gt;
+    &lt;div class="grid-card"&gt;Card 3&lt;/div&gt;
+    &lt;div class="grid-card"&gt;Card 4&lt;/div&gt;
+    &lt;div class="grid-card"&gt;Card 5&lt;/div&gt;
+    &lt;div class="grid-card"&gt;Card 6&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+        </section>
 
         <hr aria-hidden="true">
 
-        <h2>Part 3: CSS Transitions, Animations, and Accessible Motion</h2>
-        <p>Subtle motion can provide helpful visual feedback when learners or visitors interact with buttons, links, and cards.</p>
+        <section aria-labelledby="part4-heading">
+            <h2 id="part4-heading">Part 4: CSS Transitions, Animations, and Accessible Motion</h2>
+            <p>Subtle motion can provide helpful visual feedback when visitors interact with buttons, links, and cards.</p>
 
-        <h3>Transitions: Smooth Changes on Hover and Focus</h3>
-        <p>CSS <strong>transitions</strong> smoothly animate property changes over a set duration—most commonly when a user hovers over or focuses on an interactive element.</p>
+            <h3>Transitions: Smooth Changes on <code>:hover</code> and <code>:focus-visible</code></h3>
+            <p>A <strong>pseudo-class</strong> attaches a special state to a CSS selector using a colon (<code>:</code>). Two essential interactive pseudo-classes are:</p>
+            <ul class="disc-list">
+                <li><strong><code>:hover</code></strong>: Applies styles when a user moves a mouse pointer over an element.</li>
+                <li><strong><code>:focus-visible</code></strong>: Applies styles when a keyboard user navigates to an interactive element (such as a <code>&lt;button&gt;</code> or <code>&lt;a&gt;</code> link) using the <strong>Tab</strong> key. Pairing <code>:hover</code> with <code>:focus-visible</code> gives keyboard users the same clear visual feedback as mouse users.</li>
+            </ul>
 
-        <pre><code>.interactive-box {
-    width: 220px;
-    padding: 20px;
-    background-color: #1e3a8a;
-    color: #ffffff;
-    font-weight: bold;
-    text-align: center;
-    border-radius: 6px;
-    transition: background-color 0.3s ease, transform 0.3s ease;
-}
+            <p>Normally, changes on <code>:hover</code> or <code>:focus-visible</code> happen instantly. Adding the <strong><code>transition</code></strong> property makes those changes glide smoothly over time. Each transition rule specifies three parts:</p>
+            <ol class="ordered-list">
+                <li><strong>Property name</strong>: Which CSS property to animate (such as <code>background-color</code> or <code>transform</code>).</li>
+                <li><strong>Duration</strong>: How long the change lasts in seconds (<abbr title="seconds">s</abbr>), such as <code>0.3s</code> (three-tenths of a second).</li>
+                <li><strong>Timing function</strong>: The speed curve, such as <code>ease</code> (starts slowly, speeds up in the middle, and finishes gently). Multiple property transitions are separated by a comma.</li>
+            </ol>
 
-.interactive-box:hover,
-.interactive-box:focus-visible {
-    background-color: #14532d;
-    transform: scale(1.05);
-}</code></pre>
+            <p>The <strong><code>transform</code></strong> property visually scales or shifts an element without pushing neighboring elements out of place. Setting <code>transform: scale(1.05);</code> enlarges the button to 105% of its normal size (5% larger) when hovered or focused:</p>
 
-        <h3>Animations: Multi-Step Sequences with <code>@keyframes</code></h3>
-        <p>CSS <strong>animations</strong> use a <code>@keyframes</code> rule to define intermediate checkpoints from <code>0%</code> (start) to <code>100%</code> (end), allowing elements to animate automatically without requiring a hover trigger.</p>
+            <pre><code>&lt;style&gt;
+    .interactive-btn {
+        width: 220px;
+        padding: 16px;
+        background-color: #1e3a8a;
+        color: #ffffff;
+        font-size: 16px;
+        font-weight: bold;
+        text-align: center;
+        border: 2px solid #1e3a8a;
+        border-radius: 6px;
+        transition: background-color 0.3s ease, transform 0.3s ease;
+    }
 
-        <pre><code>.animate-badge {
-    display: inline-block;
-    padding: 12px 20px;
-    background-color: #14532d;
-    color: #ffffff;
-    font-weight: bold;
-    border-radius: 6px;
-    animation: slide-shift 3s ease-in-out infinite;
-}
+    .interactive-btn:hover,
+    .interactive-btn:focus-visible {
+        background-color: #14532d;
+        border: 2px solid #14532d;
+        transform: scale(1.05);
+    }
+&lt;/style&gt;
 
-@keyframes slide-shift {
-    0%   { transform: translateX(0); }
-    50%  { transform: translateX(40px); }
-    100% { transform: translateX(0); }
-}</code></pre>
+&lt;button type="button" class="interactive-btn"&gt;Hover or Focus Me&lt;/button&gt;</code></pre>
 
-        <div class="concept-note">
-            <p><strong>Accessibility Best Practice — Respecting <code>prefers-reduced-motion</code>:</strong> Continuous or large-scale motion can trigger dizziness and discomfort for people with vestibular sensitivities (a core principle of <abbr title="Web Content Accessibility Guidelines">WCAG</abbr> Level AAA). Always include a <code>prefers-reduced-motion</code> media query to turn off non-essential animations when a user enables "Reduce Motion" in their device settings:</p>
-        </div>
+            <h3>Animations: Multi-Step Sequences with <code>@keyframes</code></h3>
+            <p>While transitions require a state change like <code>:hover</code>, CSS <strong>animations</strong> run automatically through multiple checkpoints defined in a <strong><code>@keyframes</code></strong> rule from <code>0%</code> (start) to <code>100%</code> (end).</p>
+            <p>In the example below, three new details work together:</p>
+            <ul class="disc-list">
+                <li><strong><code>display: inline-block;</code></strong>: Lets the badge shrink-wrap around its text like an inline element while still supporting box padding and transforms.</li>
+                <li><strong><code>transform: translateX(40px);</code></strong>: Shifts the element 40 pixels to the right along the horizontal X-axis at the <code>50%</code> midpoint, while <code>translateX(0)</code> returns it to its starting spot at <code>0%</code> and <code>100%</code>.</li>
+                <li><strong><code>animation: slide-shift 3s ease-in-out infinite;</code></strong>: Connects the <code>@keyframes slide-shift</code> sequence to the element with a <code>3s</code> (3-second) duration, an <code>ease-in-out</code> timing curve (smooth start and smooth stop), and an <code>infinite</code> repeat count so the animation loops continuously.</li>
+            </ul>
 
-        <pre><code>@media (prefers-reduced-motion: reduce) {
+            <pre><code>&lt;style&gt;
+    .animate-badge {
+        display: inline-block;
+        padding: 16px;
+        background-color: #14532d;
+        color: #ffffff;
+        font-weight: bold;
+        border-radius: 6px;
+        animation: slide-shift 3s ease-in-out infinite;
+    }
+
+    @keyframes slide-shift {
+        0%   { transform: translateX(0); }
+        50%  { transform: translateX(40px); }
+        100% { transform: translateX(0); }
+    }
+&lt;/style&gt;
+
+&lt;div class="animate-badge"&gt;Animated Status Badge&lt;/div&gt;</code></pre>
+
+            <div class="concept-note">
+                <p><strong>Accessibility Best Practice — Respecting <code>prefers-reduced-motion</code>:</strong> Continuous or large-scale motion can trigger dizziness, nausea, and headaches for people with vestibular sensitivities (addressed by <abbr title="Web Content Accessibility Guidelines">WCAG</abbr> Level AAA Success Criterion 2.3.3). Always include a <code>@media (prefers-reduced-motion: reduce)</code> query that sets <code>animation: none;</code> and <code>transition: none;</code> to turn off non-essential motion when a visitor enables "Reduce Motion" in their device settings:</p>
+            </div>
+
+            <pre><code>@media (prefers-reduced-motion: reduce) {
     .animate-badge {
         animation: none;
     }
-    .interactive-box {
+    .interactive-btn {
         transition: none;
     }
 }</code></pre>
+        </section>
 
         <hr aria-hidden="true">
 
-        <h2>Hands-On Practice: You Try It!</h2>
-        <ol class="ordered-list">
-            <li>Copy the sample Flexbox and hover transition code below into the Code Runner and click <strong>Run Code</strong>.</li>
-            <li>Hover over each card in the Live Output Window to see the smooth CSS transition in action.</li>
-            <li>Try changing <code>justify-content: space-between;</code> to <code>justify-content: center;</code> or switching <code>display: flex;</code> to <code>display: grid; grid-template-columns: repeat(3, 1fr);</code>.</li>
-        </ol>
+        <section aria-labelledby="practice-heading">
+            <h2 id="practice-heading">Hands-On Practice: You Try It!</h2>
+            <ol class="ordered-list">
+                <li>Copy the sample Flexbox and hover transition code below into the Code Runner and select <strong>Run Code</strong>.</li>
+                <li>Hover over each card in the Live Output Window to see the smooth CSS transition in action.</li>
+                <li>Try changing <code>justify-content: space-between;</code> to <code>justify-content: center;</code> or switching <code>display: flex;</code> to <code>display: grid; grid-template-columns: repeat(3, 1fr);</code>.</li>
+            </ol>
 
-        <pre><code>&lt;style&gt;
+            <pre><code>&lt;style&gt;
     .demo-row {
         display: flex;
+        flex-wrap: wrap;
         justify-content: space-between;
         gap: 12px;
         padding: 16px;
@@ -289,6 +457,11 @@
     .demo-card:hover {
         background-color: #14532d;
     }
+    @media (prefers-reduced-motion: reduce) {
+        .demo-card {
+            transition: none;
+        }
+    }
 &lt;/style&gt;
 
 &lt;div class="demo-row"&gt;
@@ -296,28 +469,58 @@
     &lt;div class="demo-card"&gt;Flex Card 2&lt;/div&gt;
     &lt;div class="demo-card"&gt;Flex Card 3&lt;/div&gt;
 &lt;/div&gt;</code></pre>
+        </section>
 
         <section id="coderunner" class="coderunner-box" aria-labelledby="coderunner-heading">
             <h2 id="coderunner-heading">Code Runner Sandbox Workspace</h2>
             <div class="form-group">
-                <label for="htmlCode" class="form-label">Enter HTML Code Here:</label>
-                <textarea id="htmlCode" placeholder="Write or paste HTML and CSS here..."></textarea>
+                <label for="htmlCode" class="form-label">Enter HTML and CSS Code Here:</label>
+                <p id="htmlCodeHelp" class="subtext">Paste or type any HTML and <code>&lt;style&gt;</code> code sample into the box below, then select <strong>Run Code</strong> to render it in the preview frame.</p>
+                <textarea id="htmlCode" aria-describedby="htmlCodeHelp" placeholder="Write or paste HTML and CSS here..."></textarea>
             </div>
 
             <button type="button" class="action-button" onclick="runCode()">Run Code</button>
             <div id="runnerStatus" class="sr-only" role="status" aria-live="polite"></div>
 
             <div class="form-group">
-                <label for="output" class="form-label">Live Output Window:</label>
-                <iframe id="output" src="about:blank" title="HTML Output Result"></iframe>
+                <p id="output-label" class="form-label">Live Output Window:</p>
+                <iframe id="output" src="about:blank" aria-labelledby="output-label" title="Live HTML and CSS Output Result"></iframe>
             </div>
         </section>
 
         <hr aria-hidden="true">
 
-        <h2>Conclusion</h2>
-        <p>In this chapter, you expanded your CSS toolkit from styling individual boxes to building adaptive page layouts. You learned how <strong>Flexbox</strong> aligns items along a single axis, how <strong>CSS Grid</strong> organizes two-dimensional columns and rows, and how <code>@media</code> breakpoints adapt both systems to smaller screens.</p>
-        <p>You also saw how CSS <strong>transitions</strong> and <strong><code>@keyframes</code> animations</strong> add interactive polish—and how pairing them with <code>@media (prefers-reduced-motion: reduce)</code> ensures your designs remain comfortable and accessible for every visitor.</p>
+        <section aria-labelledby="glossary-heading">
+            <h2 id="glossary-heading">Chapter 7 Key Terms &amp; CSS Reference</h2>
+            <p>Use this reference guide to review plain-language definitions for technical terms introduced in this chapter:</p>
+            <dl class="description-list">
+                <dt>Flex Container and Flex Items</dt>
+                <dd>A parent element with <code>display: flex;</code> (the container) and its direct child elements (the flex items) that line up along the main axis.</dd>
+
+                <dt>Main Axis and Cross Axis</dt>
+                <dd>The two perpendicular directions in Flexbox. By default (<code>flex-direction: row;</code>), the main axis runs left to right and the cross axis runs top to bottom.</dd>
+
+                <dt>Fractional Unit (<code>fr</code>)</dt>
+                <dd>A CSS Grid measurement unit representing one equal share of the available free space inside a grid container.</dd>
+
+                <dt>Pseudo-Class (<code>:hover</code>, <code>:focus-visible</code>)</dt>
+                <dd>A keyword added after a CSS selector with a colon (<code>:</code>) that styles an element only when it enters a specific interaction state, such as pointer hover or keyboard focus.</dd>
+
+                <dt>Keyframes (<code>@keyframes</code>)</dt>
+                <dd>A CSS rule that lists percentage milestones (such as <code>0%</code>, <code>50%</code>, and <code>100%</code>) describing how an element&rsquo;s styles change during an animation.</dd>
+
+                <dt>Vestibular Sensitivity</dt>
+                <dd>Sensitivity in the inner-ear balance system where automatic, looping, or zooming screen motion can cause dizziness, eye strain, or nausea—prevented by honoring <code>prefers-reduced-motion: reduce</code>.</dd>
+            </dl>
+        </section>
+
+        <hr aria-hidden="true">
+
+        <section aria-labelledby="conclusion-heading">
+            <h2 id="conclusion-heading">Conclusion</h2>
+            <p>In this chapter, you expanded your CSS toolkit from styling individual boxes to building adaptive page layouts. You learned how <strong>Flexbox</strong> containers use <code>flex-direction</code> and <code>justify-content</code> along the main axis (Part 1), how <code>align-items</code>, <code>gap</code>, <code>flex-wrap</code>, and <code>flex: 1;</code> refine alignment and sizing (Part 2), and how <strong>CSS Grid</strong> organizes two-dimensional columns and rows (Part 3).</p>
+            <p>Finally, in Part 4, you saw how CSS <strong>transitions</strong> and <strong><code>@keyframes</code> animations</strong> add interactive polish—and how pairing them with <code>@media (prefers-reduced-motion: reduce)</code> ensures your designs remain comfortable and accessible for every visitor.</p>
+        </section>
 
         <section id="quiz-container-chapter7" aria-labelledby="quiz-heading-ch7">
             <div class="quiz-panel-wrapper">
@@ -340,7 +543,7 @@
                                 <label for="q1_ch7_opt_c">c) flex-direction: column;</label>
                             </li>
                         </ul>
-                        <button type="button" class="action-button" onclick="evaluateInteractiveQuiz('q1_chapter7', 'B', 'q1_feedback_7_1', 'Correct! justify-content handles main-axis alignment.', 'Incorrect. Review the Key Flexbox Properties Summary.')">Submit Answer</button>
+                        <button type="button" class="action-button" onclick="evaluateInteractiveQuiz('q1_chapter7', 'B', 'q1_feedback_7_1', 'Correct! justify-content handles main-axis alignment and spacing.', 'Incorrect. Review Part 1: Distributing Space Along the Main Axis.')">Submit Answer</button>
                     </fieldset>
                 </form>
                 <div id="q1_feedback_7_1" class="feedback-area" role="status" aria-live="polite"></div>
@@ -364,7 +567,7 @@
                                 <label for="q2_ch7_opt_c">c) @transition</label>
                             </li>
                         </ul>
-                        <button type="button" class="action-button" onclick="evaluateInteractiveQuiz('q2_chapter7', 'A', 'q2_feedback_7_2', 'Spot on! @keyframes defines the animation checkpoints.', 'Incorrect. Review the CSS Animations section.')">Submit Answer</button>
+                        <button type="button" class="action-button" onclick="evaluateInteractiveQuiz('q2_chapter7', 'A', 'q2_feedback_7_2', 'Spot on! @keyframes defines the 0% to 100% animation checkpoints.', 'Incorrect. Review Part 4: Animations with @keyframes.')">Submit Answer</button>
                     </fieldset>
                 </form>
                 <div id="q2_feedback_7_2" class="feedback-area" role="status" aria-live="polite"></div>
@@ -388,7 +591,7 @@
                                 <label for="q3_ch7_opt_c">c) It reverses the display order of items.</label>
                             </li>
                         </ul>
-                        <button type="button" class="action-button" onclick="evaluateInteractiveQuiz('q3_chapter7', 'B', 'q3_feedback_7_3', 'Perfect! align-items controls cross-axis (vertical) alignment.', 'Incorrect. Review How Flexbox Works.')">Submit Answer</button>
+                        <button type="button" class="action-button" onclick="evaluateInteractiveQuiz('q3_chapter7', 'B', 'q3_feedback_7_3', 'Perfect! align-items controls cross-axis (vertical) alignment in a row.', 'Incorrect. Review Part 2: Cross-Axis Alignment.')">Submit Answer</button>
                     </fieldset>
                 </form>
                 <div id="q3_feedback_7_3" class="feedback-area" role="status" aria-live="polite"></div>
@@ -409,10 +612,10 @@
                             </li>
                             <li>
                                 <input type="radio" name="q4_chapter7" id="q4_ch7_opt_c" value="C">
-                                <label for="q4_ch7_opt_c">c) display: inline;</label>
+                                <label for="q4_ch7_opt_c">c) display: inline-block;</label>
                             </li>
                         </ul>
-                        <button type="button" class="action-button" onclick="evaluateInteractiveQuiz('q4_chapter7', 'A', 'q4_feedback_7_4', 'Correct! Changing flex-direction to column stacks flex items vertically on narrow screens.', 'Incorrect. Review the Responsive Flexbox Card Row example.')">Submit Answer</button>
+                        <button type="button" class="action-button" onclick="evaluateInteractiveQuiz('q4_chapter7', 'A', 'q4_feedback_7_4', 'Correct! Changing flex-direction to column stacks flex items vertically on narrow screens.', 'Incorrect. Review Part 1: The Main Axis, Cross Axis, and flex-direction.')">Submit Answer</button>
                     </fieldset>
                 </form>
                 <div id="q4_feedback_7_4" class="feedback-area" role="status" aria-live="polite"></div>
@@ -436,7 +639,7 @@
                                 <label for="q5_ch7_opt_c">c) align-items: stretch;</label>
                             </li>
                         </ul>
-                        <button type="button" class="action-button" onclick="evaluateInteractiveQuiz('q5_chapter7', 'B', 'q5_feedback_7_5', 'Great job! grid-template-columns: repeat(3, 1fr); defines three equal fractional columns.', 'Incorrect. Review Part 2: Introduction to CSS Grid Layout.')">Submit Answer</button>
+                        <button type="button" class="action-button" onclick="evaluateInteractiveQuiz('q5_chapter7', 'B', 'q5_feedback_7_5', 'Great job! grid-template-columns: repeat(3, 1fr); defines three equal fractional columns.', 'Incorrect. Review Part 3: Introduction to CSS Grid Layout.')">Submit Answer</button>
                     </fieldset>
                 </form>
                 <div id="q5_feedback_7_5" class="feedback-area" role="status" aria-live="polite"></div>
@@ -453,7 +656,7 @@
             </div>
             <div class="nav-link nav-link-center">
                 <strong><span aria-hidden="true">📖</span> Current Chapter</strong><br>
-                <span>Chapter 7</span>
+                <span aria-current="page">Chapter 7</span>
             </div>
             <div class="nav-link nav-link-right">
                 <strong>Next →</strong><br>
